@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Anadolu Invest · Yapay Zeka Destekli Gayrimenkul Platformu</title>
+    <link rel="stylesheet" href="styles/main.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+        rel="stylesheet"
+    />
+    <link
+        rel="stylesheet"
+        href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-o9N1j7kGApkZbH7gJ1F5zPHeE1gYGLWw3tsDGJrP6mU="
+        crossorigin=""
+    />
+</head>
+<body>
+    <header class="site-header">
+        <div class="container">
+            <div class="logo" aria-label="Anadolu Invest ana sayfası">ANADOLU INVEST</div>
+            <nav class="main-nav" aria-label="Ana navigasyon">
+                <button class="nav-toggle" aria-expanded="false" aria-controls="nav-list">Menü</button>
+                <ul id="nav-list">
+                    <li><a href="#vision">Vizyon</a></li>
+                    <li><a href="#analytics">Canlı Analiz</a></li>
+                    <li><a href="#module">Modüller</a></li>
+                    <li><a href="#roadmap">Yol Haritası</a></li>
+                    <li><a href="#roi">Getiri Hesaplayıcı</a></li>
+                    <li><a href="#kontakt">İletişim</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <section class="hero" id="vision">
+            <div class="container">
+                <div class="hero-content">
+                    <h1>Türkiye pazarında gerçek zamanlı gayrimenkul zekası</h1>
+                    <p>
+                        Anadolu Invest, ilan keşfinden imar doğrulamasına, değerleme analizinden yatırımcı eşleşmesine kadar
+                        tüm süreci yapay zeka ile otomatikleştirir. Operasyon ekibinizi büyütmeden daha fazla anlaşmayı
+                        sonuçlandırın.
+                    </p>
+                    <div class="hero-actions">
+                        <a class="btn primary" href="#analytics">Canlı ilanları incele</a>
+                        <a class="btn ghost" href="#kontakt">Demo talep et</a>
+                    </div>
+                    <dl class="metrics" aria-live="polite">
+                        <div>
+                            <dt id="metric-listings">0</dt>
+                            <dd>Aktif analizdeki ilan</dd>
+                        </div>
+                        <div>
+                            <dt id="metric-parcels">0</dt>
+                            <dd>Eşleştirilen parsel</dd>
+                        </div>
+                        <div>
+                            <dt id="metric-investors">0</dt>
+                            <dd>Ön onaylı yatırımcı</dd>
+                        </div>
+                    </dl>
+                    <div class="status-panel" id="status-panel"></div>
+                </div>
+                <div class="hero-visual" aria-hidden="true">
+                    <div class="card" id="highlight-card"></div>
+                </div>
+            </div>
+        </section>
+
+        <section class="analytics" id="analytics">
+            <div class="container">
+                <div class="section-header">
+                    <h2>Canlı ilan analizi</h2>
+                    <p>Gerçek zamanlı veri akışıyla filtreleyin, aday projeleri haritada görün ve finansallarını saniyeler içinde inceleyin.</p>
+                </div>
+                <form id="filter-form" class="filter-form" autocomplete="off">
+                    <div class="form-group">
+                        <label for="region-select">İl seçin</label>
+                        <select id="region-select" name="region">
+                            <option value="">Tümü</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="type-select">Varlık tipi</label>
+                        <select id="type-select" name="propertyType">
+                            <option value="">Tümü</option>
+                        </select>
+                    </div>
+                    <div class="form-group range">
+                        <label>Fiyat aralığı (M₺)</label>
+                        <div class="range-inputs">
+                            <input type="number" id="min-price" name="minPrice" min="0" step="0.1" />
+                            <span>—</span>
+                            <input type="number" id="max-price" name="maxPrice" min="0" step="0.1" />
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="zoning-select">İmar durumu</label>
+                        <select id="zoning-select" name="zoning">
+                            <option value="">Tümü</option>
+                        </select>
+                    </div>
+                    <button type="button" class="btn secondary" id="reset-filters">Filtreleri sıfırla</button>
+                </form>
+                <div class="analytics-panels">
+                    <div class="map-panel" aria-label="Harita ve konum analizi">
+                        <div id="map" role="application" aria-label="İlan haritası"></div>
+                        <div class="map-summary" id="map-summary"></div>
+                    </div>
+                    <div class="list-panel">
+                        <header>
+                            <h3>Filtrelenen ilanlar</h3>
+                            <p id="listing-count">0 ilan bulundu</p>
+                        </header>
+                        <ul id="listing-list" class="listing-list" aria-live="polite"></ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="module" id="module">
+            <div class="container">
+                <h2>Platform modülleri</h2>
+                <p class="section-intro">
+                    Her bileşen bağımsız servisler olarak tasarlandı ve tekil olarak devreye alınabilir. Modüller arası veri
+                    alışverişi mesaj kuyrukları ve REST API entegrasyonlarıyla sağlanır.
+                </p>
+                <div class="module-grid" id="module-grid"></div>
+            </div>
+        </section>
+
+        <section class="roadmap" id="roadmap">
+            <div class="container">
+                <h2>MVP yol haritası</h2>
+                <div class="timeline" id="timeline"></div>
+            </div>
+        </section>
+
+        <section class="features" id="features">
+            <div class="container">
+                <h2>Operasyonel mükemmeliyet için tasarlandı</h2>
+                <div class="feature-grid" id="feature-grid"></div>
+            </div>
+        </section>
+
+        <section class="roi" id="roi">
+            <div class="container">
+                <div class="section-header">
+                    <h2>Senaryo bazlı getiri hesaplayıcı</h2>
+                    <p>İlan bazında KAKS, satış değerlemesi, inşaat maliyeti ve nakit akışı projeksiyonlarını inceleyin.</p>
+                </div>
+                <div class="roi-controls">
+                    <label for="roi-listing-select">İlan seçin</label>
+                    <select id="roi-listing-select" aria-label="ROI hesaplama için ilan seçimi"></select>
+                </div>
+                <div class="roi-panels">
+                    <div class="roi-summary" id="roi-summary"></div>
+                    <div class="roi-cards" id="roi-cards"></div>
+                </div>
+                <div class="cashflow">
+                    <h3>Nakit akışı özet tablosu</h3>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Yıl</th>
+                                <th>Nakit Akışı (M₺)</th>
+                                <th>Açıklama</th>
+                            </tr>
+                        </thead>
+                        <tbody id="cashflow-table"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <section class="cta" id="kontakt">
+            <div class="container">
+                <div class="cta-card">
+                    <div class="cta-content">
+                        <h2>Platformu ekibinizle entegre etmeye hazır mısınız?</h2>
+                        <p>
+                            Hazırlık atölyemizde veri kaynaklarını, entegrasyon planını ve hızlandırılmış canlıya geçiş
+                            sürecini birlikte tasarlıyoruz. Talebinizi iletin, 1 iş günü içerisinde dönüş yapalım.
+                        </p>
+                        <ul class="cta-highlights">
+                            <li><strong id="submission-count">0</strong> doğrulanmış talep</li>
+                            <li>Anında veri odası erişimi</li>
+                            <li>Özel yatırımcı eşleşmeleri</li>
+                        </ul>
+                    </div>
+                    <form class="cta-form" id="contact-form">
+                        <label for="company">Şirket adı</label>
+                        <input type="text" id="company" name="company" placeholder="Örn. Anadolu Yatırım" required />
+
+                        <label for="email">İş e-postanız</label>
+                        <input type="email" id="email" name="email" placeholder="ad@firma.com" required />
+
+                        <label for="message">Yatırım odağınız</label>
+                        <textarea id="message" name="message" rows="3" placeholder="Örn. İzmir'de karma proje, 5 M€ bütçe" required></textarea>
+
+                        <fieldset>
+                            <legend>Hangi modüller ilginizi çekiyor?</legend>
+                            <div class="checkbox-group" id="interest-group"></div>
+                        </fieldset>
+
+                        <button type="submit" class="btn primary">Ön görüşme planla</button>
+                        <p class="form-feedback" id="form-feedback" role="status" aria-live="polite"></p>
+                    </form>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <div class="container">
+            <p>&copy; <span id="year"></span> Anadolu Invest Technologies. Tüm hakları saklıdır.</p>
+            <div class="footer-links">
+                <a href="#vision">Vizyon</a>
+                <a href="#analytics">Analiz</a>
+                <a href="#module">Modüller</a>
+                <a href="#kontakt">İletişim</a>
+            </div>
+        </div>
+    </footer>
+
+    <script
+        src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+        integrity="sha256-o9N1j7kGApkZbH7gJ1F5zPHeE1gYGLWw3tsDGJrP6mU="
+        crossorigin=""
+    ></script>
+    <script src="scripts/main.js" defer></script>
+</body>
+</html>
